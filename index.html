@@ -10,7 +10,10 @@
 .route-map-pin{position:absolute;transform:translate(-50%,-28px);display:grid;justify-items:center;gap:2px;text-align:center}
 .route-map-symbol{position:relative;display:grid;place-items:center;width:49px;height:49px;background:#fff9e6;border:2px solid #405348;border-radius:48% 44% 45% 42%;box-shadow:2px 3px #40534855;font-size:25px}
 .route-map-number{position:absolute;top:-5px;left:-8px;display:grid;place-items:center;width:22px;height:22px;border:2px solid #fff8e2;border-radius:50%;background:#bc4e38;color:white;font:bold 11px system-ui}
-.route-map-area{padding:1px 6px;background:#fffbeb;border:1px solid #9ba685;border-radius:8px;color:#28392c;white-space:nowrap;font-weight:bold;font-size:11px}
+.route-map-label{max-width:132px;padding:3px 7px;background:#fffbeb;border:1px solid #9ba685;border-radius:8px;color:#28392c;line-height:1.25;text-wrap:pretty;overflow-wrap:anywhere}
+.route-map-place,.route-map-area{display:block}
+.route-map-place{font-size:12px;font-weight:800}
+.route-map-area{font-size:10px;color:#536749;margin-top:2px}
 .route-map-caption{margin:6px 0 0}
 .route-map-credit{position:absolute;bottom:6px;right:10px;color:#2d504e;font-size:10px;background:#f8f6e8d9;border-radius:4px;padding:0 4px}
 
@@ -41,7 +44,7 @@
 <div class="route-story" id="routeStory">
 <canvas id="routeMapCanvas" aria-hidden="true"></canvas>
 <ol class="route-map-pins" id="routeMapPins" aria-label="방문 순서"></ol>
-<span class="route-map-credit">지형 자료 · Natural Earth</span>
+<span class="route-map-credit">지형 · Natural Earth | 시·군·구 · 통계청 2018</span>
 </div>
 <p class="sub route-map-caption" id="routeMapCaption"></p>
 </section>
@@ -164,7 +167,8 @@ function routeIcon(stop,index,last){
   return index===0&&last>0?['🚩','출발']:index===last?['🏁','도착']:['📍','목적지'];
 }
 let routeLand;
-let routeLandRequest;
+let routeDataRequested=false;
+let districtLines=[];
 let routeMapState;
 function routePoint(stop){
   const {lat,lng}=stop;
@@ -242,12 +246,27 @@ function drawIllustratedLand(ctx,width,height,project){
   }
   ctx.restore();
 }
+function drawDistrictLines(ctx,project){
+  ctx.beginPath();
+  for(const line of districtLines){
+    let [lng,lat]=line;
+    ctx.moveTo(...project([lng/10000,lat/10000]));
+    for(let i=2;i<line.length;i+=2){
+      lng+=line[i];lat+=line[i+1];
+      ctx.lineTo(...project([lng/10000,lat/10000]));
+    }
+  }
+  ctx.lineJoin='round';
+  ctx.strokeStyle='rgba(60, 88, 53, .30)';
+  ctx.lineWidth=1.05;
+  ctx.stroke();
+}
 function separateRoutePin([x,y],used,width,height){
   const clamp=([px,py])=>[Math.max(56,Math.min(width-56,px)),Math.max(43,Math.min(height-55,py))];
   const base=clamp([x,y]);
-  const fits=([px,py])=>used.every(([ux,uy])=>Math.abs(ux-px)>96||Math.abs(uy-py)>61);
+  const fits=([px,py])=>used.every(([ux,uy])=>Math.abs(ux-px)>128||Math.abs(uy-py)>88);
   if(fits(base))return base;
-  for(const distance of [76,122,176,234]){
+  for(const distance of [96,146,202,250]){
     for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0],[.7,.7],[.7,-.7],[-.7,-.7],[-.7,.7]]){
       const next=clamp([x+dx*distance,y+dy*distance]);
       if(fits(next))return next;
@@ -258,10 +277,16 @@ function separateRoutePin([x,y],used,width,height){
 function renderRouteStory(){
   const story=$('routeStory');
   if($('planner').hidden||!story.clientWidth)return;
-  if(!routeLandRequest&&location.protocol!=='file:'){
-    routeLandRequest=fetch('/assets/korea-land.json').then(result=>result.ok?result.json():null).then(data=>{
-      if(Array.isArray(data)){routeLand=data;routeMapState=null;renderRouteStory();}
+  if(!routeDataRequested&&location.protocol!=='file:'){
+    routeDataRequested=true;
+    const load=(path,apply)=>fetch(path).then(result=>result.ok?result.json():null).then(data=>{
+      if(!Array.isArray(data))return;
+      apply(data);
+      routeMapState=null;
+      renderRouteStory();
     }).catch(()=>{});
+    load('/assets/korea-land.json',data=>{routeLand=data;});
+    load('/assets/korea-district-lines.json',data=>{districtLines=data;});
   }
   const stops=orderedStops().filter(stop=>stop.place.trim());
   const width=story.clientWidth;
@@ -278,6 +303,7 @@ function renderRouteStory(){
   const project=mapProjection(points,width,height);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawIllustratedLand(ctx,width,height,project);
+  drawDistrictLines(ctx,project);
   const used=[];
   const pins=[];
   let previous;
@@ -308,11 +334,13 @@ function renderRouteStory(){
     const pin=textEl('li','','route-map-pin');
     pin.style.left=next[0]+'px';
     pin.style.top=next[1]+'px';
-    pin.setAttribute('aria-label',(index+1)+'. '+role+' '+routeArea(stop.address)+' '+type);
+    pin.setAttribute('aria-label',(index+1)+'. '+role+' '+stop.place+' '+routeArea(stop.address)+' '+type);
     const symbol=textEl('span',emoji,'route-map-symbol');
     symbol.setAttribute('aria-hidden','true');
     symbol.append(textEl('span',String(index+1),'route-map-number'));
-    pin.append(symbol,textEl('strong',routeArea(stop.address),'route-map-area'));
+    const label=textEl('span','','route-map-label');
+    label.append(textEl('strong',stop.place,'route-map-place'),textEl('span',routeArea(stop.address),'route-map-area'));
+    pin.append(symbol,label);
     pins.push(pin);
   });
   $('routeMapPins').replaceChildren(...pins);
