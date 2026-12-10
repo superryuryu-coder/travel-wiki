@@ -4,14 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>여행위키 · 여행계획</title>
 <style>
-.route-story{background:#fffbeb;border:1px solid #e5d9b6;border-radius:14px;padding:19px 16px;overflow-x:auto}
-.route-story-list{display:flex;align-items:stretch;gap:36px;list-style:none;margin:0;padding:0;width:max-content;min-width:100%}
-.route-story-step{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-width:114px;padding:13px 12px;background:#fffef8;border:2px solid #474239;border-radius:16px 13px 15px 12px;box-shadow:3px 3px 0 #e7d6a8;text-align:center}
-.route-story-step+.route-story-step::before{content:'→';position:absolute;right:100%;top:50%;width:36px;margin-right:2px;transform:translateY(-50%);color:#7b5039;font-size:22px;font-weight:700}
-.route-story-role{color:#6a4b35;font-size:12px;font-weight:700}
-.route-story-icon{font-size:28px;line-height:1.2}
-.route-story-area{color:#27241e;font-size:14px;white-space:nowrap}
-.route-story .sub{margin:0}
+.route-story{position:relative;overflow:hidden;height:clamp(400px,58vw,560px);background:#c7e8ee;border:2px solid #d7dfcd;border-radius:20px}
+.route-story canvas,.route-map-pins{position:absolute;inset:0;width:100%;height:100%}
+.route-map-pins{list-style:none;margin:0;padding:0}
+.route-map-pin{position:absolute;transform:translate(-50%,-28px);display:grid;justify-items:center;gap:2px;text-align:center}
+.route-map-symbol{position:relative;display:grid;place-items:center;width:49px;height:49px;background:#fff9e6;border:2px solid #405348;border-radius:48% 44% 45% 42%;box-shadow:2px 3px #40534855;font-size:25px}
+.route-map-number{position:absolute;top:-5px;left:-8px;display:grid;place-items:center;width:22px;height:22px;border:2px solid #fff8e2;border-radius:50%;background:#bc4e38;color:white;font:bold 11px system-ui}
+.route-map-area{padding:1px 6px;background:#fffbeb;border:1px solid #9ba685;border-radius:8px;color:#28392c;white-space:nowrap;font-weight:bold;font-size:11px}
+.route-map-caption{margin:6px 0 0}
+.route-map-credit{position:absolute;bottom:6px;right:10px;color:#2d504e;font-size:10px;background:#f8f6e8d9;border-radius:4px;padding:0 4px}
+
 
 
 :root{--ink:#252822;--green:#385b38;--line:#d9ded5;--muted:#777d72;--paper:#fff;--wash:#f5f6f2}
@@ -36,7 +38,12 @@
 <div class="plan-table-wrap"><table class="plan-table itinerary"><colgroup><col style="width:58px"><col style="width:105px"><col style="width:25%"><col style="width:25%"><col style="width:90px"><col><col style="width:56px"></colgroup><thead><tr><th>일차</th><th>시간</th><th>장소</th><th>주소</th><th>이동수단</th><th>메모</th><th></th></tr></thead><tbody id="stopRows"></tbody></table></div><div id="routeView" class="route-view" aria-live="polite"></div><p class="sub">동선은 입력한 일정으로 정리됩니다. 지도 경로, 거리, 소요시간은 자동 계산하지 않습니다.</p><p class="place-note">장소명 두 글자 이상 입력하면 자동 검색합니다. 지역명을 함께 입력하면 동명 장소를 찾기 쉽습니다. 검색어는 장소 검색 서비스로 전송됩니다. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a> · 주소는 직접 수정할 수 있습니다. 저장한 장소는 인터넷 없이도 검색됩니다.</p></section>
 <section class="plan-section" aria-labelledby="routeStoryTitle">
 <div class="planhead"><h2 id="routeStoryTitle">여행 경로</h2></div>
-<div class="route-story" id="routeStory"></div>
+<div class="route-story" id="routeStory">
+<canvas id="routeMapCanvas" aria-hidden="true"></canvas>
+<ol class="route-map-pins" id="routeMapPins" aria-label="방문 순서"></ol>
+<span class="route-map-credit">지형 자료 · Natural Earth</span>
+</div>
+<p class="sub route-map-caption" id="routeMapCaption"></p>
 </section>
 <section class="plan-section"><div class="planhead"><div><h2>2. 여행 예산</h2><p class="sub">여행 인원 전체가 쓸 것으로 예상하는 금액을 입력하세요.</p></div><button type="button" class="primary" id="addExpense">+ 경비 추가</button></div><div class="plan-table-wrap"><table class="plan-table expenses"><colgroup><col style="width:100px"><col><col style="width:145px"><col style="width:56px"></colgroup><thead><tr><th>분류</th><th>항목</th><th class="number">예상 금액 (원)</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div><div class="plan-summary" aria-live="polite"><div><span>총 예상 경비</span><strong id="sumTotal">0원</strong></div><div><span>1인당 평균</span><strong id="sumPerson">0원</strong></div><div><span id="sumBudgetLabel">남은 예산</span><strong id="sumRemain">—</strong></div></div><div id="expenseBreakdown" class="sub" style="margin-top:8px"></div></section>
 <div class="plan-actions"><p class="status" id="planStatus" role="status"></p><div class="plan-btns"><button id="resetPlan" type="button">새 계획</button><button id="exportPlan" type="button">계획 저장 (.txt)</button><button id="savePlan" type="button" class="primary">저장</button></div></div><p class="sub">이 여행계획은 개인용이며 작성한 브라우저에 자동 저장됩니다.</p>
@@ -148,29 +155,165 @@ function routeIcon(stop,index,last){
   if(/호텔|숙소|펜션|리조트|게스트하우스/.test(stop.place))return routeIcons.AD5;
   return index===0&&last>0?['🚩','출발']:index===last?['🏁','도착']:['📍','목적지'];
 }
+let routeLand;
+let routeLandRequest;
+let routeMapState;
+function routePoint(stop){
+  const {lat,lng}=stop;
+  return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=32&&lat<=40&&lng>=123&&lng<=133
+    ? [lng,lat] : null;
+}
+function mapProjection(points,width,height){
+  const xs=points.map(point=>point[0]);
+  const ys=points.map(point=>point[1]);
+  const left=points.length?Math.min(...xs):125.2;
+  const right=points.length?Math.max(...xs):130.2;
+  const bottom=points.length?Math.min(...ys):33.1;
+  const top=points.length?Math.max(...ys):38.7;
+  const midX=(left+right)/2;
+  const midY=(bottom+top)/2;
+  const longitudeScale=Math.cos(midY*Math.PI/180);
+  const scale=Math.min((width-150)/Math.max(.08,(right-left)*longitudeScale),(height-142)/Math.max(.08,top-bottom));
+  return ([lng,lat])=>[width/2+(lng-midX)*longitudeScale*scale,height/2+(midY-lat)*scale];
+}
+function drawIllustratedLand(ctx,width,height,project){
+  const sea=ctx.createLinearGradient(0,0,width,height);
+  sea.addColorStop(0,'#cbeef0');
+  sea.addColorStop(1,'#8ed4e6');
+  ctx.fillStyle=sea;
+  ctx.fillRect(0,0,width,height);
+  ctx.strokeStyle='#f0ffff99';
+  ctx.lineWidth=2;
+  ctx.lineCap='round';
+  for(let y=35;y<height;y+=69){
+    for(let x=(y%3)*27+19;x<width;x+=93){
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.quadraticCurveTo(x+5,y-5,x+10,y);
+      ctx.quadraticCurveTo(x+15,y-5,x+20,y);
+      ctx.stroke();
+    }
+  }
+  if(!routeLand)return;
+  const path=new Path2D();
+  for(const ring of routeLand){
+    ring.forEach((point,index)=>{
+      const [x,y]=project(point);
+      if(index===0)path.moveTo(x,y);
+      else path.lineTo(x,y);
+    });
+    path.closePath();
+  }
+  ctx.save();
+  ctx.shadowColor='#337d8d66';
+  ctx.shadowBlur=8;
+  ctx.shadowOffsetY=4;
+  ctx.strokeStyle='#fff6cb';
+  ctx.lineWidth=7;
+  ctx.stroke(path);
+  ctx.restore();
+  const grass=ctx.createLinearGradient(0,0,width,height);
+  grass.addColorStop(0,'#e3e7a2');
+  grass.addColorStop(1,'#a8cf8b');
+  ctx.fillStyle=grass;
+  ctx.fill(path);
+  ctx.save();
+  ctx.clip(path);
+  for(let y=32;y<height;y+=69){
+    for(let x=(y%5)*19+11;x<width;x+=87){
+      ctx.fillStyle='#729d6794';
+      ctx.beginPath();
+      ctx.moveTo(x,y-6);
+      ctx.quadraticCurveTo(x-3,y-4,x-7,y+5);
+      ctx.lineTo(x+7,y+5);
+      ctx.quadraticCurveTo(x+4,y-3,x,y-6);
+      ctx.fill();
+      ctx.fillStyle='#7a785c9c';
+      ctx.fillRect(x-1,y+5,2,4);
+    }
+  }
+  ctx.restore();
+}
+function separateRoutePin([x,y],used,width,height){
+  const clamp=([px,py])=>[Math.max(56,Math.min(width-56,px)),Math.max(43,Math.min(height-55,py))];
+  const base=clamp([x,y]);
+  const fits=([px,py])=>used.every(([ux,uy])=>Math.abs(ux-px)>96||Math.abs(uy-py)>61);
+  if(fits(base))return base;
+  for(const distance of [76,122,176,234]){
+    for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0],[.7,.7],[.7,-.7],[-.7,-.7],[-.7,.7]]){
+      const next=clamp([x+dx*distance,y+dy*distance]);
+      if(fits(next))return next;
+    }
+  }
+  return base;
+}
 function renderRouteStory(){
   const story=$('routeStory');
-  const stops=orderedStops().filter(stop=>stop.place.trim());
-  if(!stops.length){
-    story.replaceChildren(textEl('p','일정에 장소를 추가하면 방문 순서가 표시됩니다.','sub'));
-    return;
+  if($('planner').hidden||!story.clientWidth)return;
+  if(!routeLandRequest&&location.protocol!=='file:'){
+    routeLandRequest=fetch('/assets/korea-land.json').then(result=>result.ok?result.json():null).then(data=>{
+      if(Array.isArray(data)){routeLand=data;routeMapState=null;renderRouteStory();}
+    }).catch(()=>{});
   }
-  const list=document.createElement('ol');
-  list.className='route-story-list';
-  const last=stops.length-1;
+  const stops=orderedStops().filter(stop=>stop.place.trim());
+  const width=story.clientWidth;
+  const height=story.clientHeight;
+  const state=JSON.stringify([width,height,stops.map(stop=>[stop.place,stop.address,stop.category,routePoint(stop)])]);
+  if(state===routeMapState)return;
+  routeMapState=state;
+  const canvas=$('routeMapCanvas');
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(width*dpr);
+  canvas.height=Math.round(height*dpr);
+  const ctx=canvas.getContext('2d');
+  const points=stops.map(routePoint).filter(Boolean);
+  const project=mapProjection(points,width,height);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawIllustratedLand(ctx,width,height,project);
+  const used=[];
+  const pins=[];
+  let previous;
   stops.forEach((stop,index)=>{
-    const role=last===0?'목적지':index===0?'출발':index===last?'도착':'경유';
-    const step=document.createElement('li');
-    step.className='route-story-step';
-    const [emoji,type]=routeIcon(stop,index,last);
-    const icon=textEl('span',emoji,'route-story-icon');
-    icon.setAttribute('role','img');
-    icon.setAttribute('aria-label',type);
-    step.append(textEl('span',role,'route-story-role'),icon,textEl('strong',routeArea(stop.address),'route-story-area'));
-    list.append(step);
+    const coordinates=routePoint(stop);
+    if(!coordinates){previous=null;return;}
+    const next=separateRoutePin(project(coordinates),used,width,height);
+    used.push(next);
+    if(previous){
+      const [x,y]=previous;
+      const [endX,endY]=next;
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.quadraticCurveTo((x+endX)/2+(endY-y)*.18,(y+endY)/2-(endX-x)*.18,endX,endY);
+      ctx.setLineDash([2,9]);
+      ctx.lineCap='round';
+      ctx.strokeStyle='#fff8dc';
+      ctx.lineWidth=7;
+      ctx.stroke();
+      ctx.strokeStyle='#824b35';
+      ctx.lineWidth=3;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    previous=next;
+    const role=stops.length===1?'목적지':index===0?'출발':index===stops.length-1?'도착':'경유';
+    const [emoji,type]=routeIcon(stop,index,stops.length-1);
+    const pin=textEl('li','','route-map-pin');
+    pin.style.left=next[0]+'px';
+    pin.style.top=next[1]+'px';
+    pin.setAttribute('aria-label',(index+1)+'. '+role+' '+routeArea(stop.address)+' '+type);
+    const symbol=textEl('span',emoji,'route-map-symbol');
+    symbol.setAttribute('aria-hidden','true');
+    symbol.append(textEl('span',String(index+1),'route-map-number'));
+    pin.append(symbol,textEl('strong',routeArea(stop.address),'route-map-area'));
+    pins.push(pin);
   });
-  story.replaceChildren(list);
+  $('routeMapPins').replaceChildren(...pins);
+  const missing=stops.length-points.length;
+  $('routeMapCaption').textContent=missing
+    ? '지도에 없는 '+missing+'곳은 장소 검색 결과에서 다시 선택해 주세요.'
+    : stops.length?'점선은 방문 순서를 보여줍니다.':'장소를 검색해 선택하면 그림 지도에 표시됩니다.';
 }
+new ResizeObserver(renderRouteStory).observe($('routeStory'));
 function summary(){renderRouteStory();const groups=new Map();for(const s of orderedStops()){if(!s.place.trim())continue;const day=dayNum(s.day);if(!groups.has(day))groups.set(day,[]);groups.get(day).push(s);}
 const route=$('routeView');route.replaceChildren();if(!groups.size)route.append(textEl('div','장소를 입력하면 날짜별 방문 순서가 여기에 표시됩니다.','sub'));for(const [day,stops] of groups){const line=document.createElement('div');line.className='route-line';line.append(textEl('strong',`${day}일차${dateForDay(day)?' · '+dateForDay(day):''}`),textEl('span',stops.map((s,i)=>(s.time?s.time+' ':'')+s.place+(s.address?' ['+s.address+']':'')+(i>0&&s.mode?' ('+s.mode+')':'')).join(' → ')));route.append(line);}
 let total=0;const amounts=new Map();for(const e of plan.expenses){const n=num(e.amount);total+=n;amounts.set(e.kind,(amounts.get(e.kind)||0)+n);}const remaining=plan.target===''?null:num(plan.target)-total;$('sumTotal').textContent=won(total);$('sumPerson').textContent=won(total/peopleNum(plan.people));$('sumBudgetLabel').textContent=remaining!==null&&remaining<0?'초과 예산':'남은 예산';$('sumRemain').textContent=remaining===null?'—':won(Math.abs(remaining));$('sumRemain').classList.toggle('over',remaining!==null&&remaining<0);$('expenseBreakdown').textContent=[...amounts].filter(([,n])=>n>0).map(([k,n])=>k+' '+won(n)).join(' · ');}
