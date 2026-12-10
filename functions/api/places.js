@@ -25,6 +25,8 @@ export async function onRequestGet({ request, env }) {
       return Response.json({
         places: data.documents.map(place => ({
           name: place.place_name,
+          lat: Number(place.y),
+          lng: Number(place.x),
           address: place.road_address_name || place.address_name,
           region: (place.address_name || place.road_address_name || '').split(' ').slice(0, 2).join(' '),
           source: '카카오맵',
