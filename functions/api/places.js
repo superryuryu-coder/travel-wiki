@@ -25,6 +25,7 @@ export async function onRequestGet({ request, env }) {
       return Response.json({
         places: data.documents.map(place => ({
           name: place.place_name,
+          category: place.category_group_code || '',
           lat: Number(place.y),
           lng: Number(place.x),
           address: place.road_address_name || place.address_name,
