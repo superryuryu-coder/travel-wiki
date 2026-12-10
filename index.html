@@ -262,7 +262,7 @@ function drawDistrictLines(ctx,project){
   ctx.stroke();
 }
 function separateRoutePin([x,y],used,width,height){
-  const clamp=([px,py])=>[Math.max(56,Math.min(width-56,px)),Math.max(43,Math.min(height-55,py))];
+  const clamp=([px,py])=>[Math.max(72,Math.min(width-72,px)),Math.max(43,Math.min(height-85,py))];
   const base=clamp([x,y]);
   const fits=([px,py])=>used.every(([ux,uy])=>Math.abs(ux-px)>128||Math.abs(uy-py)>88);
   if(fits(base))return base;
