@@ -9,7 +9,8 @@
 .route-map-pins{list-style:none;margin:0;padding:0}
 .route-map-pin{position:absolute;transform:translate(-50%,-28px);display:grid;justify-items:center;gap:2px;text-align:center}
 .route-map-symbol{position:relative;display:grid;place-items:center;width:49px;height:49px;background:#fff9e6;border:2px solid #405348;border-radius:48% 44% 45% 42%;box-shadow:2px 3px #40534855;font-size:25px}
-.route-map-number{position:absolute;top:-5px;left:-8px;display:grid;place-items:center;width:22px;height:22px;border:2px solid #fff8e2;border-radius:50%;background:var(--route-day-color,#bc4e38);color:white;font:bold 11px system-ui}
+.route-map-numbers{position:absolute;top:-7px;left:50%;transform:translateX(-50%);display:flex;justify-content:center;flex-wrap:wrap;min-width:24px;width:max-content;max-width:132px;gap:0;z-index:1}
+.route-map-number{display:grid;place-items:center;width:22px;height:22px;border:2px solid #fff8e2;border-radius:50%;background:var(--route-day-color,#bc4e38);color:white;font:bold 11px system-ui}
 .route-map-label{max-width:132px;padding:3px 7px;background:#fffbeb;border:1px solid #9ba685;border-radius:8px;color:#28392c;line-height:1.25;text-wrap:pretty;overflow-wrap:anywhere}
 .route-map-place,.route-map-area{display:block}
 .route-map-place{font-size:12px;font-weight:800}
@@ -283,6 +284,9 @@ const routeDayColors=['#2359a3','#b24425','#25674c','#774398','#9a2f63','#765617
 function routeDayColor(day){
   return routeDayColors[day-1]||'hsl('+Math.round((day-9)*137.508%360)+' 62% 33%)';
 }
+function routeAddressKey(address){
+  return address.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
+}
 function renderRouteStory(){
   const story=$('routeStory');
   if($('planner').hidden||!story.clientWidth)return;
@@ -314,18 +318,37 @@ function renderRouteStory(){
   drawIllustratedLand(ctx,width,height,project);
   drawDistrictLines(ctx,project);
   const used=[];
-  const pins=[];
+  const locations=[];
+  const locationsByAddress=new Map();
+  const locationsByCoordinates=new Map();
+  const coordinatesByAddress=new Map();
   const visibleDays=new Set();
+  let missing=0;
+  for(const stop of stops){
+    const address=routeAddressKey(stop.address);
+    const coordinates=routePoint(stop);
+    if(address&&coordinates&&!coordinatesByAddress.has(address))coordinatesByAddress.set(address,coordinates);
+  }
   let previous;
   stops.forEach((stop,index)=>{
-    const coordinates=routePoint(stop);
-    if(!coordinates){previous=null;return;}
-    const next=separateRoutePin(project(coordinates),used,width,height);
-    used.push(next);
+    const address=routeAddressKey(stop.address);
+    const coordinates=routePoint(stop)||coordinatesByAddress.get(address);
+    if(!coordinates){missing++;previous=null;return;}
+    const coordinateKey=coordinates.map(value=>value.toFixed(5)).join(',');
+    let location=locationsByAddress.get(address)||locationsByCoordinates.get(coordinateKey);
+    if(!location){
+      const point=separateRoutePin(project(coordinates),used,width,height);
+      location={point,visits:[]};
+      locations.push(location);
+      used.push(point);
+    }
+    if(address)locationsByAddress.set(address,location);
+    locationsByCoordinates.set(coordinateKey,location);
+    const next=location.point;
     const day=dayNum(stop.day);
     const color=routeDayColor(day);
     visibleDays.add(day);
-    if(previous?.day===day){
+    if(previous&&previous!==location){
       const [x,y]=previous.point;
       const [endX,endY]=next;
       ctx.beginPath();
@@ -341,21 +364,35 @@ function renderRouteStory(){
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    previous={day,point:next};
+    previous=location;
     const role=stops.length===1?'목적지':index===0?'출발':index===stops.length-1?'도착':'경유';
     const [emoji,type]=routeIcon(stop,index,stops.length-1);
+    location.visits.push({stop,number:index+1,day,color,role,emoji,type});
+  });
+  const pins=locations.map(({point,visits})=>{
+    const first=visits[0];
     const pin=textEl('li','','route-map-pin');
-    pin.style.setProperty('--route-day-color',color);
-    pin.style.left=next[0]+'px';
-    pin.style.top=next[1]+'px';
-    pin.setAttribute('aria-label',(index+1)+'. '+day+'일차 '+role+' '+stop.place+' '+routeArea(stop.address)+' '+type);
-    const symbol=textEl('span',emoji,'route-map-symbol');
+    pin.style.left=point[0]+'px';
+    pin.style.top=point[1]+'px';
+    pin.setAttribute('aria-label',visits.map(({stop,number,day,role,type})=>
+      number+'. '+day+'일차 '+role+' '+stop.place+' '+routeArea(stop.address)+' '+type).join(', '));
+    const symbol=textEl('span',first.emoji,'route-map-symbol');
     symbol.setAttribute('aria-hidden','true');
-    symbol.append(textEl('span',String(index+1),'route-map-number'));
+    const numbers=textEl('span','','route-map-numbers');
+    for(const {number,day,color} of visits){
+      const badge=textEl('span',String(number),'route-map-number');
+      badge.style.setProperty('--route-day-color',color);
+      badge.title=day+'일차, '+number+'번째 방문';
+      numbers.append(badge);
+    }
+    symbol.append(numbers);
     const label=textEl('span','','route-map-label');
-    label.append(textEl('strong',stop.place,'route-map-place'),textEl('span',routeArea(stop.address),'route-map-area'));
+    const names=[...new Set(visits.map(visit=>visit.stop.place))];
+    for(const name of names)label.append(textEl('strong',name,'route-map-place'));
+    const address=visits.find(visit=>visit.stop.address)?.stop.address||'';
+    label.append(textEl('span',routeArea(address),'route-map-area'));
     pin.append(symbol,label);
-    pins.push(pin);
+    return pin;
   });
   $('routeMapPins').replaceChildren(...pins);
   const legend=[...visibleDays].map(day=>{
@@ -364,10 +401,9 @@ function renderRouteStory(){
     return item;
   });
   $('routeDayLegend').replaceChildren(...legend);
-  const missing=stops.length-points.length;
   $('routeMapCaption').textContent=missing
     ? '지도에 없는 '+missing+'곳은 장소 검색 결과에서 다시 선택해 주세요.'
-    : stops.length?'같은 일차의 장소를 방문 순서대로 연결합니다.':'장소를 검색해 선택하면 그림 지도에 표시됩니다.';
+    : stops.length?'날짜가 바뀌는 구간은 다음 일차의 색으로 표시합니다.':'장소를 검색해 선택하면 그림 지도에 표시됩니다.';
 }
 new ResizeObserver(renderRouteStory).observe($('routeStory'));
 function summary(){renderRouteStory();const groups=new Map();for(const s of orderedStops()){if(!s.place.trim())continue;const day=dayNum(s.day);if(!groups.has(day))groups.set(day,[]);groups.get(day).push(s);}
