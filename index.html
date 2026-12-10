@@ -7,7 +7,7 @@
 <script id="leafletScript" defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
 #tripMap{height:clamp(300px,52vw,470px);background:#e9eeec;border:1px solid var(--line);z-index:0}
-.route-pin{text-align:center;line-height:27px;background:#215fbd;color:white;border:2px solid white;border-radius:50%;font-size:13px;font-weight:bold;box-shadow:0 1px 4px #0006}
+.kakao-route-pin{width:31px;height:31px;padding:0}.kakao-route-details{padding:8px 22px 8px 10px;min-width:160px}.route-pin{text-align:center;line-height:27px;background:#215fbd;color:white;border:2px solid white;border-radius:50%;font-size:13px;font-weight:bold;box-shadow:0 1px 4px #0006}
 
 :root{--ink:#252822;--green:#385b38;--line:#d9ded5;--muted:#777d72;--paper:#fff;--wash:#f5f6f2}
 *{box-sizing:border-box}body{margin:0;background:#f6f6f3;color:var(--ink);font:14px/1.65 'Malgun Gothic','Apple SD Gothic Neo',sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #507a46;outline-offset:2px}button{border:1px solid #bbc3b7;background:white;padding:7px 13px;border-radius:2px}button:hover{background:#eef1eb}button.primary{background:var(--green);border-color:var(--green);color:#fff}button.primary:hover{background:#29472a}button.link{border:0;background:none;padding:0;color:var(--green);text-align:left}button.link:hover{text-decoration:underline}.wrap{max-width:1050px;margin:auto;padding:0 24px}.top{background:#fff;border-top:4px solid var(--green);border-bottom:1px solid var(--line)}.mast{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 0 23px}.brand{font-family:Georgia,'Batang',serif;font-size:32px;font-weight:bold;letter-spacing:-2px;color:var(--green);border:0;background:transparent;padding:0;white-space:nowrap}.brand:hover{background:transparent}.tagline{font-size:12px;color:#777;margin:2px 0 0;letter-spacing:.15px}.top-search{display:flex;gap:5px;width:340px}.top-search input{min-width:0;flex:1}.top-search button{white-space:nowrap}input,textarea,select{border:1px solid #bfc7bb;background:white;border-radius:2px;padding:8px 10px;max-width:100%}nav{display:flex;gap:25px;border-top:1px solid #e9ece6;overflow:auto}nav button{background:none;border:0;border-radius:0;white-space:nowrap;padding:12px 0 10px;color:#50564e;border-bottom:3px solid transparent}nav button.active{font-weight:700;color:var(--green);border-color:var(--green)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 208px;gap:26px;margin-top:29px;margin-bottom:45px;align-items:start}.main,.side{background:var(--paper);border:1px solid var(--line)}.main{padding:24px 25px 28px;min-height:450px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.head h1{font-size:20px;margin:0;letter-spacing:-.8px}.sub{font-size:12px;color:var(--muted);margin:2px 0 0}.notice{background:#f3f5ef;border-top:1px solid #dce3d6;border-bottom:1px solid #dce3d6;padding:10px 12px;margin:0 0 21px;font-size:13px}.notice b{color:var(--green);margin-right:7px}.filterline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:var(--muted);font-size:12px}.filterline select{font-size:12px;padding:4px 6px}.posts{width:100%;border-collapse:collapse;table-layout:fixed;border-top:2px solid #667862}.posts th{background:#f4f5f2;color:#575d53;font-size:12px;font-weight:normal;text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}.posts td{padding:13px 8px;border-bottom:1px solid #e8ebe5;vertical-align:top;overflow-wrap:anywhere}.posts .kind{width:75px}.posts .region{width:100px}.posts .date{width:78px}.posts td:first-child{font-size:12px;color:var(--green)}.posts td:nth-child(3),.posts td:last-child{font-size:12px;color:var(--muted)}.posttitle{color:#252822!important;font-weight:600;line-height:1.5;display:block;width:100%;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:3px}.sample{display:inline-block;color:#817964;border:1px solid #ded9cb;padding:0 4px;font-size:10px;margin-right:5px;vertical-align:1px}.empty{padding:40px 8px!important;text-align:center;color:var(--muted)!important;font-size:13px!important}.side{padding:17px 16px;margin-bottom:14px}.side h2{font-size:14px;margin:0 0 9px;padding-bottom:8px;border-bottom:1px solid var(--line)}.side p{font-size:12px;color:#626b5f;margin:8px 0}.side .regionlink{display:flex;width:100%;align-items:center;justify-content:space-between;padding:6px 0;font-size:13px}.regionlink span{font-size:11px;color:var(--muted)}.footer{border-top:1px solid var(--line);padding:17px 0 25px;color:#777d72;font-size:12px}.footer p{margin:3px 0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:5px;margin:0 0 14px}.field span{font-weight:600;font-size:13px}.field textarea{resize:vertical;min-height:200px}.actions{display:flex;gap:7px;justify-content:flex-end;margin-top:20px}.detailtop{border-bottom:1px solid var(--line);padding-bottom:15px}.detailtop h1{font-size:23px;margin:10px 0 4px;overflow-wrap:anywhere}.detailbody{white-space:pre-wrap;overflow-wrap:anywhere;min-height:130px;padding:23px 0;border-bottom:1px solid var(--line)}.detailmeta{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.back{margin-bottom:15px}.status{font-size:12px;color:#785a22;min-height:1em;margin-top:12px} [hidden]{display:none!important}
@@ -121,13 +121,102 @@ function won(v){return Math.round(v).toLocaleString('ko-KR')+'원';}
 function dateForDay(day){if(!plan.date)return '';const d=new Date(plan.date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+dayNum(day)-1);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`;}
 function orderedStops(){return [...plan.stops].sort((a,b)=>dayNum(a.day)-dayNum(b.day)||(a.time||'99:99').localeCompare(b.time||'99:99'));}
 let tripMap, tripLayers, mapState;
+let mapProvider, mapProviderRequest, kakaoMap;
+let kakaoOverlays=[];
+async function getTripMapProvider(){
+  if(localPlaceSearch)return 'leaflet';
+  try{
+    const response=await fetch('/api/map-config',{signal:AbortSignal.timeout(5000)});
+    if(!response.ok)return 'leaflet';
+    const {kakaoJavaScriptKey:key}=await response.json();
+    if(!key)return 'leaflet';
+    await new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      const fail=()=>{clearTimeout(timer);script.remove();reject(new Error('Kakao map unavailable'));};
+      const timer=setTimeout(fail,8000);
+      script.onerror=fail;
+      script.onload=()=>{
+        if(!window.kakao?.maps?.load){fail();return;}
+        kakao.maps.load(()=>{
+          if(!kakao.maps.Map){fail();return;}
+          clearTimeout(timer);
+          resolve();
+        });
+      };
+      script.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey='+encodeURIComponent(key);
+      document.head.append(script);
+    });
+    return 'kakao';
+  }catch{return 'leaflet';}
+}
+function drawKakaoMap(stops){
+  const maps=kakao.maps;
+  kakaoMap??=new maps.Map($('tripMap'),{center:new maps.LatLng(36.1,127.9),level:13});
+  kakaoOverlays.forEach(overlay=>overlay.setMap(null));
+  kakaoOverlays=[];
+  const points=[];
+  let previous=null;
+  stops.forEach((stop,index)=>{
+    const coords=stopCoordinates(stop);
+    if(!coords){previous=null;return;}
+    const point=new maps.LatLng(...coords);
+    points.push(point);
+    if(previous){
+      const line=new maps.Polyline({path:[previous,point],strokeWeight:4,strokeColor:'#215fbd',strokeOpacity:1});
+      line.setMap(kakaoMap);
+      kakaoOverlays.push(line);
+    }
+    previous=point;
+    const pin=textEl('button',String(index+1),'route-pin kakao-route-pin');
+    pin.type='button';
+    pin.setAttribute('aria-label',(index+1)+'. '+stop.place);
+    pin.title=stop.place;
+    const details=document.createElement('div');
+    details.className='kakao-route-details';
+    details.append(textEl('strong',stop.place),textEl('div',stop.address));
+    const info=new maps.InfoWindow({content:details,position:point,removable:true});
+    pin.onclick=()=>info.open(kakaoMap);
+    const marker=new maps.CustomOverlay({position:point,content:pin,yAnchor:0.5,clickable:true});
+    marker.setMap(kakaoMap);
+    kakaoOverlays.push(marker,{setMap:()=>info.close()});
+  });
+  if(points.length===1){
+    kakaoMap.setLevel(4);
+    kakaoMap.setCenter(points[0]);
+  }else{
+    const bounds=new maps.LatLngBounds();
+    const viewPoints=points.length?points:[new maps.LatLng(33.1,125.4),new maps.LatLng(38.6,130.1)];
+    viewPoints.forEach(point=>bounds.extend(point));
+    kakaoMap.setBounds(bounds,35,35,35,35);
+  }
+  return points.length;
+}
 function stopCoordinates(stop){
   const {lat,lng}=stop;
   return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&(lat!==0||lng!==0)
     ? [lat,lng] : null;
 }
 function renderTripMap(){
-  if($('planner').hidden || !window.L)return;
+  if($('planner').hidden)return;
+  if(!mapProvider){
+    mapProviderRequest??=getTripMapProvider().then(provider=>{mapProvider=provider;renderTripMap();});
+    return;
+  }
+  const stops=orderedStops().filter(stop=>stop.place.trim());
+  const state=JSON.stringify(stops.map(stop=>[stop.place,stop.address,stopCoordinates(stop)]));
+  if(state===mapState)return;
+  if(mapProvider==='kakao'){
+    try{
+      updateTripMapStatus(stops.length,drawKakaoMap(stops));
+      mapState=state;
+      return;
+    }catch{
+      $('tripMap').replaceChildren();
+      mapProvider='leaflet';
+      kakaoMap=null;
+    }
+  }
+  if(!window.L)return;
   if(!tripMap){
     tripMap=L.map('tripMap',{scrollWheelZoom:false});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
@@ -136,9 +225,6 @@ function renderTripMap(){
     }).addTo(tripMap);
     tripLayers=L.layerGroup().addTo(tripMap);
   }
-  const stops=orderedStops().filter(stop=>stop.place.trim());
-  const state=JSON.stringify(stops.map(stop=>[stop.place,stop.address,stopCoordinates(stop)]));
-  if(state===mapState)return;
   mapState=state;
   tripLayers.clearLayers();
   const points=[];
@@ -157,10 +243,13 @@ function renderTripMap(){
   });
   if(points.length)tripMap.fitBounds(points,{padding:[35,35],maxZoom:14});
   else tripMap.fitBounds([[33.1,125.4],[38.6,130.1]]);
-  const missing=stops.length-points.length;
+  updateTripMapStatus(stops.length,points.length);
+}
+function updateTripMapStatus(total,shown){
+  const missing=total-shown;
   $('tripMapStatus').textContent=missing
     ? '지도에 없는 '+missing+'곳은 장소 검색 결과에서 다시 선택해 주세요.'
-    : stops.length ? '' : '장소를 검색해 선택하면 지도에 표시됩니다.';
+    : total ? '' : '장소를 검색해 선택하면 지도에 표시됩니다.';
 }
 $('leafletScript').addEventListener('load',renderTripMap);
 $('leafletScript').addEventListener('error',()=>{$('tripMapStatus').textContent='지도를 불러오지 못했습니다.';});
@@ -174,7 +263,7 @@ function removeButton(label,onClick){const b=textEl('button','삭제');b.type='b
 function emptyRow(tbody,n,msg){const tr=document.createElement('tr'),td=textEl('td',msg,'plan-empty');td.colSpan=n;tr.append(td);tbody.append(tr);}
 function renderStops(){const body=$('stopRows');body.replaceChildren();if(!plan.stops.length)emptyRow(body,7,'장소 추가 버튼으로 첫 일정을 작성해 보세요.');plan.stops.forEach((s,i)=>{const tr=document.createElement('tr'),prefix=`일정 ${i+1} `;const d=editInput(s.day,'number',prefix+'일차',{min:1,max:99,step:1},v=>s.day=dayNum(v));d.onblur=()=>d.value=s.day;cell(tr,d);cell(tr,editInput(s.time,'time',prefix+'시간',{},v=>s.time=v));const box=document.createElement('div');box.className='placebox';const place=document.createElement('input');place.type='text';place.value=s.place;place.placeholder='장소 이름';place.maxLength=150;place.setAttribute('aria-label',prefix+'장소');box.append(place);const address=editInput(s.address,'text',prefix+'주소',{placeholder:'자동 입력 또는 직접 입력',maxlength:250},v=>{s.address=v;delete s.lat;delete s.lng;});const ac=attachPlaceSearch(place,box,p=>{s.place=p.name;s.address=p.address;s.lat=p.lat;s.lng=p.lng;address.value=p.address;summary();saveTravel();},v=>{s.place=v;s.address='';delete s.lat;delete s.lng;address.value='';summary();saveTravel();});cell(tr,box);cell(tr,address);cell(tr,editSelect(s.mode,modes,prefix+'이동수단',v=>s.mode=v));cell(tr,editInput(s.memo,'text',prefix+'메모',{placeholder:'예약, 주차 등',maxlength:200},v=>s.memo=v));cell(tr,removeButton(prefix+'삭제',()=>{plan.stops.splice(i,1);renderStops();summary();saveTravel();}));body.append(tr);});}
 function renderExpenses(){const body=$('expenseRows');body.replaceChildren();if(!plan.expenses.length)emptyRow(body,4,'경비 추가 버튼으로 예상 비용을 작성해 보세요.');plan.expenses.forEach((e,i)=>{const tr=document.createElement('tr'),prefix=`경비 ${i+1} `;cell(tr,editSelect(e.kind,kinds,prefix+'분류',v=>e.kind=v));cell(tr,editInput(e.item,'text',prefix+'항목',{placeholder:'예: 왕복 주유비',maxlength:150},v=>e.item=v));const amount=editInput(e.amount,'number',prefix+'금액',{min:0,max:1000000000,step:1,placeholder:'0'},v=>e.amount=v===''?'':num(v));amount.className='number amount';amount.onblur=()=>amount.value=e.amount;cell(tr,amount);cell(tr,removeButton(prefix+'삭제',()=>{plan.expenses.splice(i,1);renderExpenses();summary();saveTravel();}));body.append(tr);});}
-function renderPlanner(){show('planner');$('nav').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.id==='planNav');b.setAttribute('aria-pressed',String(b.id==='planNav'));});$('tripName').value=plan.name;$('tripDate').value=plan.date;$('tripPeople').value=plan.people;$('tripTarget').value=plan.target;renderStops();renderExpenses();summary();tripMap?.invalidateSize();$('planStatus').textContent=planStorage?'작성 내용은 자동 저장됩니다.':'브라우저 저장 오류. TXT로 저장할 수 있습니다.';}
+function renderPlanner(){show('planner');$('nav').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.id==='planNav');b.setAttribute('aria-pressed',String(b.id==='planNav'));});$('tripName').value=plan.name;$('tripDate').value=plan.date;$('tripPeople').value=plan.people;$('tripTarget').value=plan.target;renderStops();renderExpenses();summary();tripMap?.invalidateSize();kakaoMap?.relayout();$('planStatus').textContent=planStorage?'작성 내용은 자동 저장됩니다.':'브라우저 저장 오류. TXT로 저장할 수 있습니다.';}
 $('planNav').onclick=renderPlanner;
 $('tripName').oninput=()=>{plan.name=$('tripName').value;saveTravel();};$('tripDate').oninput=()=>{plan.date=$('tripDate').value;summary();saveTravel();};$('tripPeople').oninput=()=>{plan.people=peopleNum($('tripPeople').value);summary();saveTravel();};$('tripPeople').onblur=()=>$('tripPeople').value=plan.people;$('tripTarget').oninput=()=>{const v=$('tripTarget').value;plan.target=v===''?'':num(v);summary();saveTravel();};$('tripTarget').onblur=()=>$('tripTarget').value=plan.target;
 $('addStop').onclick=()=>{plan.stops.push(newStop(plan.stops.at(-1)?.day||1));renderStops();summary();saveTravel();$('stopRows').lastElementChild?.querySelector('input[placeholder="장소 이름"]')?.focus();};$('sortStops').onclick=()=>{plan.stops=orderedStops();renderStops();summary();saveTravel('날짜 및 시간순으로 정렬했습니다.');};$('addExpense').onclick=()=>{plan.expenses.push(newExpense());renderExpenses();summary();saveTravel();$('expenseRows').lastElementChild?.querySelector('input')?.focus();};$('savePlan').onclick=()=>saveTravel('여행계획을 저장했습니다.');$('resetPlan').onclick=()=>{if(!confirm('현재 여행계획을 지우고 새 계획을 작성할까요?'))return;plan=blankPlan();renderPlanner();saveTravel('새 여행계획을 시작했습니다.');};
