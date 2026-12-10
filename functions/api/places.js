@@ -11,12 +11,15 @@ export async function onRequestGet({ request, env }) {
   upstream.searchParams.set(useKakao ? 'query' : 'q', query);
   upstream.searchParams.set(useKakao ? 'size' : 'limit', '10');
 
+  const provider = useKakao ? 'kakao' : 'photon';
   try {
     const response = await fetch(upstream, {
       headers: useKakao ? { Authorization: 'KakaoAK ' + env.KAKAO_REST_API_KEY } : {},
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) throw new Error('Place provider request failed');
+    if (!response.ok) {
+      return Response.json({ error: 'Place provider request failed', provider, upstreamStatus: response.status }, { status: 502 });
+    }
     const data = await response.json();
     if (useKakao) {
       return Response.json({
@@ -30,6 +33,6 @@ export async function onRequestGet({ request, env }) {
     }
     return Response.json({ features: data.features });
   } catch {
-    return Response.json({ error: 'Place search unavailable' }, { status: 502 });
+    return Response.json({ error: 'Place search unavailable', provider }, { status: 502 });
   }
 }
