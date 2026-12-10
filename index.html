@@ -30,7 +30,7 @@
 <section class="plan-section"><div class="planhead"><div><h2>1. 여행 동선</h2><p class="sub">방문 순서대로 날짜, 시간, 장소와 이동수단을 적으세요.</p></div><div class="plan-btns"><button type="button" id="sortStops">일정순 정렬</button><button type="button" class="primary" id="addStop">+ 장소 추가</button></div></div>
 <div class="plan-table-wrap"><table class="plan-table itinerary"><colgroup><col style="width:58px"><col style="width:105px"><col style="width:25%"><col style="width:25%"><col style="width:90px"><col><col style="width:56px"></colgroup><thead><tr><th>일차</th><th>시간</th><th>장소</th><th>주소</th><th>이동수단</th><th>메모</th><th></th></tr></thead><tbody id="stopRows"></tbody></table></div><div id="routeView" class="route-view" aria-live="polite"></div><p class="sub">동선은 입력한 일정으로 정리됩니다. 지도 경로, 거리, 소요시간은 자동 계산하지 않습니다.</p><p class="place-note">장소명 두 글자 이상 입력하면 자동 검색합니다. 지역명을 함께 입력하면 동명 장소를 찾기 쉽습니다. 검색어는 장소 검색 서비스로 전송됩니다. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a> · 주소는 직접 수정할 수 있습니다. 저장한 장소는 인터넷 없이도 검색됩니다.</p></section>
 <section class="plan-section" aria-labelledby="tripMapTitle">
-<div class="planhead"><div><h2 id="tripMapTitle">여행 지도</h2><p class="sub">방문 순서를 번호와 직선으로 표시합니다.</p></div></div>
+<div class="planhead"><div><h2 id="tripMapTitle">여행 지도 <small id="tripMapSource" class="sub"></small></h2><p class="sub">방문 순서를 번호와 직선으로 표시합니다.</p></div></div>
 <div id="tripMap" aria-label="여행 동선 지도"></div>
 <p id="tripMapStatus" class="sub" role="status">지도를 불러오는 중…</p>
 </section>
@@ -127,14 +127,14 @@ let kakaoOverlays=[];
 async function getTripMapProvider(){
   if(localPlaceSearch)return 'leaflet';
   try{
-    const response=await fetch('/api/map-config',{signal:AbortSignal.timeout(5000)});
+    const response=await fetch('/api/map-config',{signal:AbortSignal.timeout(15000),cache:'no-store'});
     if(!response.ok)return 'leaflet';
     const {kakaoJavaScriptKey:key}=await response.json();
     if(!key)return 'leaflet';
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script');
       const fail=()=>{clearTimeout(timer);script.remove();reject(new Error('Kakao map unavailable'));};
-      const timer=setTimeout(fail,8000);
+      const timer=setTimeout(fail,15000);
       script.onerror=fail;
       script.onload=()=>{
         if(!window.kakao?.maps?.load){fail();return;}
@@ -209,6 +209,7 @@ function renderTripMap(){
   if(mapProvider==='kakao'){
     try{
       updateTripMapStatus(stops.length,drawKakaoMap(stops));
+      $('tripMapSource').textContent='카카오맵';
       mapState=state;
       return;
     }catch{
@@ -225,6 +226,7 @@ function renderTripMap(){
       attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(tripMap);
     tripLayers=L.layerGroup().addTo(tripMap);
+    $('tripMapSource').textContent='OpenStreetMap';
   }
   mapState=state;
   tripLayers.clearLayers();
