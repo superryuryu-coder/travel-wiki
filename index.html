@@ -285,7 +285,7 @@ function routeDayColor(day){
   return routeDayColors[day-1]||'hsl('+Math.round((day-9)*137.508%360)+' 62% 33%)';
 }
 function routeAddressKey(address){
-  return address.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'');
+  return address.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
 }
 function renderRouteStory(){
   const story=$('routeStory');
